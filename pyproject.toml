@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rss-digest"
+version = "1.0.0"
+description = "OPML in, one weekly HTML digest email out. No database, no web UI, no per-article noise."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Leonard Schwier" }]
+keywords = ["rss", "opml", "digest", "email", "feed", "newsletter", "ollama"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Communications :: Email",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content :: News/Diary",
+]
+dependencies = [
+    "feedparser>=6.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/LeonardSchwier/rss-digest"
+Issues = "https://github.com/LeonardSchwier/rss-digest/issues"
+Changelog = "https://github.com/LeonardSchwier/rss-digest/blob/main/CHANGELOG.md"
+
+[project.scripts]
+rss-digest = "rss_digest:main"
+
+[tool.setuptools]
+py-modules = ["rss_digest"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

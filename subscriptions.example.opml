@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Example subscription list for rss-digest.
+
+  This is the format rss-digest expects: an OPML file where each top-level
+  <outline> is a category, and each <outline type="rss"> inside it is a feed.
+  Every major feed reader (Feedly, NetNewsWire, Reeder, Inoreader, ...) can
+  export your subscriptions in this exact format.
+
+  Copy this file, replace the feeds with your own, and point config.yaml's
+  `opml_file` at it.
+-->
+<opml version="2.0">
+  <head>
+    <title>rss-digest example subscriptions</title>
+  </head>
+  <body>
+    <outline text="Tech" title="Tech">
+      <outline type="rss" text="Hacker News" title="Hacker News"
+                xmlUrl="https://hnrss.org/frontpage" htmlUrl="https://news.ycombinator.com/" />
+      <outline type="rss" text="Simon Willison's Weblog" title="Simon Willison's Weblog"
+                xmlUrl="https://simonwillison.net/atom/everything/" htmlUrl="https://simonwillison.net/" />
+      <outline type="rss" text="Real Python" title="Real Python"
+                xmlUrl="https://realpython.com/atom.xml" htmlUrl="https://realpython.com/" />
+    </outline>
+    <outline text="Learning" title="Learning">
+      <outline type="rss" text="xkcd" title="xkcd"
+                xmlUrl="https://xkcd.com/atom.xml" htmlUrl="https://xkcd.com/" />
+      <outline type="rss" text="NASA Breaking News" title="NASA Breaking News"
+                xmlUrl="https://www.nasa.gov/news-release/feed/" htmlUrl="https://www.nasa.gov/news/" />
+    </outline>
+    <outline text="Open Source" title="Open Source">
+      <outline type="rss" text="GitHub Blog" title="GitHub Blog"
+                xmlUrl="https://github.blog/feed/" htmlUrl="https://github.blog/" />
+    </outline>
+  </body>
+</opml>

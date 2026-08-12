@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Your personal config and subscriptions: never commit real ones
+config.yaml
+subscriptions.opml
+*.env
+
+# Logs / local output
+*.log
+digest.html
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

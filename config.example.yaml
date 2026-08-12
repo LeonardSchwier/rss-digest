@@ -1,0 +1,45 @@
+# rss-digest configuration
+#
+# Copy this file to ~/.config/rss-digest/config.yaml (or point --config /
+# RSS_DIGEST_CONFIG at your own location) and adjust it.
+#
+# SMTP credentials are intentionally NOT set here; they're read from
+# environment variables so this file can be committed / shared without
+# leaking secrets. See README.md > Configuration > Environment variables.
+
+# Path to your OPML export. See subscriptions.example.opml for the format;
+# most feed readers (Feedly, NetNewsWire, Reeder, Inoreader, ...) can export
+# your subscriptions in exactly this shape.
+opml_file: ~/.config/rss-digest/subscriptions.opml
+
+recipient:
+  to: you@example.com
+  # Optional. Falls back to RSS_DIGEST_SMTP_FROM, then to the SMTP username.
+  # from: rss-digest@example.com
+
+digest:
+  # How many days back to look for articles. 7 = weekly digest.
+  lookback_days: 7
+
+# Optional per-category look. Categories come from your OPML file; any
+# category not listed here still gets a color + emoji, just auto-assigned
+# from a default palette in order of appearance.
+categories:
+  Tech:
+    color: "#2563EB"
+    emoji: "💻"
+  Learning:
+    color: "#D97706"
+    emoji: "📚"
+  Open Source:
+    color: "#059669"
+    emoji: "🚀"
+
+# Optional: local, one-sentence AI summaries per article via Ollama
+# (https://ollama.com). Fully optional; the digest works fine without it,
+# and a stopped/unreachable Ollama never blocks a run (see README).
+ollama:
+  enabled: false
+  host: http://localhost:11434
+  model: llama3.2
+  timeout_seconds: 20

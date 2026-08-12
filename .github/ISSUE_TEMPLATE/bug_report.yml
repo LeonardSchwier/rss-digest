@@ -1,0 +1,37 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rss-digest version
+      description: Output of `rss-digest --version`
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      description: Output of `python3 --version`
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config / OPML snippet
+      description: Strip out any personal feed URLs or secrets you don't want to share.
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Run with `-v` for more detail.
+      render: shell
