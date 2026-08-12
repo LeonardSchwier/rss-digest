@@ -1,0 +1,11 @@
+[Unit]
+Description=rss-digest weekly RSS digest email
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Keeps SMTP credentials out of the unit file and out of `systemctl status`.
+EnvironmentFile=/etc/rss-digest.env
+ExecStart=/usr/bin/rss-digest --config /etc/rss-digest/config.yaml
+User=rss-digest
