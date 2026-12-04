@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.12"]
@@ -35,3 +35,21 @@ jobs:
             --config config.example.yaml \
             --opml subscriptions.example.opml \
             --dry-run -v
+
+  factory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - uses: LeonardSchwier/agentic-pdlc@v1
+        with:
+          fix-proof-test-command: python3 -m pytest -q {files}

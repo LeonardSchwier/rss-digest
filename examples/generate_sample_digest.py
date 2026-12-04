@@ -1,18 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerate examples/sample-digest.html from fixed, fake sample data.
-
-Used to produce the README screenshot without depending on live feed
-content (which changes) or anyone's real subscriptions.
-
-Usage: python3 examples/generate_sample_digest.py
-"""
-
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import rss_digest as rd  # noqa: E402
+import rss_digest as rd
 
 NOW = datetime(2026, 8, 10, 9, 0, tzinfo=timezone.utc)
 SINCE = NOW - timedelta(days=7)

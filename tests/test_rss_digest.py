@@ -1,4 +1,3 @@
-import sys
 import types
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -6,10 +5,8 @@ from textwrap import dedent
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import rss_digest as rd  # noqa: E402
+import rss_digest as rd
 
-# ── parse_opml ────────────────────────────────────────────────────────────────
 
 def write_opml(tmp_path: Path) -> Path:
     opml = dedent("""\
@@ -31,21 +28,19 @@ def write_opml(tmp_path: Path) -> Path:
     return path
 
 
-def test_parse_opml_groups_feeds_by_category(tmp_path):
+def test_parse_opml_groups_feeds_by_category_and_skips_non_rss_outlines(tmp_path):
     categories = rd.parse_opml(write_opml(tmp_path))
     assert list(categories.keys()) == ["Tech", "Learning"]
     assert categories["Tech"] == [
         {"title": "Example Feed", "xmlUrl": "https://example.com/feed.xml", "htmlUrl": "https://example.com"}
     ]
-    assert len(categories["Learning"]) == 1  # the non-rss outline is skipped
+    assert len(categories["Learning"]) == 1
 
 
 def test_parse_opml_missing_file_exits(tmp_path):
     with pytest.raises(SystemExit):
         rd.parse_opml(tmp_path / "does-not-exist.opml")
 
-
-# ── fetch_articles ────────────────────────────────────────────────────────────
 
 class FakeEntry:
     def __init__(self, **kwargs):
@@ -56,7 +51,7 @@ def _time_struct(dt: datetime):
     return dt.timetuple()
 
 
-def test_fetch_articles_filters_by_date(monkeypatch):
+def test_fetch_articles_excludes_old_entries_and_keeps_undated_ones(monkeypatch):
     now = datetime.now(timezone.utc)
     recent = FakeEntry(title="Recent", link="https://example.com/1",
                         published_parsed=_time_struct(now - timedelta(days=1)),
@@ -72,7 +67,7 @@ def test_fetch_articles_filters_by_date(monkeypatch):
     articles = rd.fetch_articles("https://example.com/feed.xml", since)
 
     titles = {a["title"] for a in articles}
-    assert titles == {"Recent", "Undated"}  # old is excluded, undated fails open
+    assert titles == {"Recent", "Undated"}
     recent_article = next(a for a in articles if a["title"] == "Recent")
     assert recent_article["snippet"] == "Hello world"
 
@@ -85,8 +80,6 @@ def test_fetch_articles_handles_parse_errors(monkeypatch):
     assert rd.fetch_articles("https://example.com/feed.xml", datetime.now(timezone.utc)) == []
 
 
-# ── category styling ──────────────────────────────────────────────────────────
-
 def test_build_category_styles_auto_assigns_and_respects_overrides():
     styles = rd.build_category_styles(
         ["Tech", "Learning", "Other"],
@@ -96,8 +89,6 @@ def test_build_category_styles_auto_assigns_and_respects_overrides():
     assert styles["Learning"] == {"color": "#ABCDEF", "emoji": "🧪"}
     assert styles["Other"]["color"] == rd.DEFAULT_COLOR_PALETTE[2]
 
-
-# ── rendering ─────────────────────────────────────────────────────────────────
 
 def test_render_plain_includes_titles_links_and_summaries():
     since = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -136,9 +127,7 @@ def test_render_html_handles_empty_digest():
     assert "No new articles this week." in out
 
 
-# ── config ────────────────────────────────────────────────────────────────────
-
-def test_load_config_reads_yaml_and_env(tmp_path, monkeypatch):
+def test_load_config_reads_yaml_and_env_and_from_addr_defaults_to_username(tmp_path, monkeypatch):
     config_path = tmp_path / "config.yaml"
     config_path.write_text(
         "recipient:\n  to: you@example.com\ndigest:\n  lookback_days: 3\n",
@@ -153,7 +142,7 @@ def test_load_config_reads_yaml_and_env(tmp_path, monkeypatch):
     assert cfg["digest"]["lookback_days"] == 3
     smtp = rd.require_smtp_config(cfg)
     assert smtp["host"] == "smtp.example.com"
-    assert smtp["from_addr"] == "you@example.com"  # falls back to username
+    assert smtp["from_addr"] == "you@example.com"
 
 
 def test_load_config_missing_file_exits(tmp_path):
@@ -178,8 +167,6 @@ def test_resolve_recipients_accepts_string_or_list():
         "a@example.com", "b@example.com"
     ]
 
-
-# ── Ollama summarizer ─────────────────────────────────────────────────────────
 
 def test_ollama_summarizer_disabled_by_default_returns_none():
     summarizer = rd.OllamaSummarizer({})
