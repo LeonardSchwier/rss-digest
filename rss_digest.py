@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""
-rss-digest: OPML in, one weekly HTML email out.
-
-Usage:
-    rss-digest                      # send today's digest
-    rss-digest --dry-run            # print the digest instead of sending it
-    rss-digest --output digest.html # also write the rendered HTML to a file
-
-See README.md for configuration (YAML config file + environment variables).
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -28,8 +17,8 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
 
-import feedparser  # pip install feedparser
-import yaml  # pip install pyyaml
+import feedparser
+import yaml
 
 __version__ = "1.0.0"
 
@@ -39,10 +28,6 @@ DEFAULT_CONFIG_PATH = Path(
     os.environ.get("RSS_DIGEST_CONFIG", "~/.config/rss-digest/config.yaml")
 ).expanduser()
 
-# ── Category styling ─────────────────────────────────────────────────────────
-# Auto-assigned by order of appearance in the OPML file; override any of these
-# per category in config.yaml under `categories:`.
-
 DEFAULT_COLOR_PALETTE = [
     "#2563EB", "#7C3AED", "#059669", "#D97706",
     "#DC2626", "#0891B2", "#DB2777", "#4B5563",
@@ -51,8 +36,6 @@ DEFAULT_EMOJI_PALETTE = ["📰", "💻", "📚", "🚀", "🎯", "🌐", "🎨",
 
 
 def build_category_styles(category_names: list[str], overrides: dict) -> dict[str, dict]:
-    """Assign a color + emoji to each category, auto-rotating a default
-    palette and letting config.yaml `categories:` overrides win."""
     styles = {}
     for i, name in enumerate(category_names):
         override = overrides.get(name, {}) if overrides else {}
@@ -62,8 +45,6 @@ def build_category_styles(category_names: list[str], overrides: dict) -> dict[st
         }
     return styles
 
-
-# ── Config ────────────────────────────────────────────────────────────────────
 
 def load_config(path: Path) -> dict:
     if not path.exists():
@@ -108,10 +89,7 @@ def expand_path(p: str) -> Path:
     return Path(os.path.expandvars(p)).expanduser()
 
 
-# ── OPML parsing ──────────────────────────────────────────────────────────────
-
 def parse_opml(opml_path: Path) -> dict[str, list[dict]]:
-    """Return {category: [{title, xmlUrl, htmlUrl}, ...]}, in OPML order."""
     if not opml_path.exists():
         log.error("OPML file not found: %s", opml_path)
         raise SystemExit(1)
@@ -133,8 +111,6 @@ def parse_opml(opml_path: Path) -> dict[str, list[dict]]:
     return categories
 
 
-# ── Feed fetching ─────────────────────────────────────────────────────────────
-
 _TAG_RE = re.compile(r"<[^>]+>")
 
 
@@ -143,7 +119,6 @@ def strip_html(raw: str) -> str:
 
 
 def fetch_articles(feed_url: str, since: datetime) -> list[dict]:
-    """Fetch and filter entries published after `since`."""
     try:
         parsed = feedparser.parse(feed_url, agent=f"rss-digest/{__version__}")
     except Exception as e:
@@ -162,7 +137,6 @@ def fetch_articles(feed_url: str, since: datetime) -> list[dict]:
                 except Exception:
                     continue
 
-        # Include if within window, or if date is unknown (fail open).
         if pub is None or pub >= since:
             snippet = getattr(entry, "summary", "") or getattr(entry, "description", "")
             articles.append({
@@ -170,21 +144,14 @@ def fetch_articles(feed_url: str, since: datetime) -> list[dict]:
                 "link":    getattr(entry, "link", feed_url),
                 "date":    pub,
                 "snippet": strip_html(snippet)[:1200],
-                "source":  "",  # filled in by caller
+                "source":  "",
                 "ai_summary": None,
             })
 
     return articles
 
 
-# ── Optional: Ollama one-sentence summaries ──────────────────────────────────
-
 class OllamaSummarizer:
-    """Thin, fail-soft client for local Ollama one-sentence summaries.
-
-    Disables itself for the rest of the run after a few consecutive
-    failures, so a stopped/unreachable Ollama never blocks the digest.
-    """
 
     MAX_CONSECUTIVE_FAILURES = 3
 
@@ -234,8 +201,6 @@ class OllamaSummarizer:
                 self.enabled = False
             return None
 
-
-# ── Email rendering ───────────────────────────────────────────────────────────
 
 def render_html(digest: dict[str, list[dict]], styles: dict[str, dict], since: datetime) -> str:
     since_str = since.strftime("%B %d, %Y")
@@ -363,8 +328,6 @@ def render_plain(digest: dict[str, list[dict]], since: datetime) -> str:
     return "\n".join(lines)
 
 
-# ── Email sending ─────────────────────────────────────────────────────────────
-
 def send_email(smtp_cfg: dict, to_addrs: list[str], subject: str, html_body: str, plain_body: str) -> None:
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
@@ -380,8 +343,6 @@ def send_email(smtp_cfg: dict, to_addrs: list[str], subject: str, html_body: str
         server.sendmail(msg["From"], to_addrs, msg.as_string())
     log.info("Email sent to %s", ", ".join(to_addrs))
 
-
-# ── CLI / main ─────────────────────────────────────────────────────────────────
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
