@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/LeonardSchwier/rss-digest/actions/workflows/ci.yml/badge.svg)](https://github.com/LeonardSchwier/rss-digest/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 
 <p align="center">
   <img src="docs/digest-screenshot.png" alt="Example rss-digest email: categorized articles with optional one-sentence AI summaries" width="560">

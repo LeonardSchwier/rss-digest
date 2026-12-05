@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Removed
+- Python 3.9 support (end of life since October 2025). Python 3.10 to 3.13 are tested.
+
 ## [1.0.0] - 2026-08-12
 
 ### Added
